@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TIME – Smart Student Time Management{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232563eb'/%3E%3Ccircle cx='20' cy='20' r='11' fill='none' stroke='%23ffffff' stroke-width='2.5'/%3E%3Cpath d='M20 13v7l5 3' fill='none' stroke='%23ffffff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Core SaaS Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if hide_nav %}
+  <!-- Layout cho trang Đăng nhập / Đăng ký (không có sidebar) -->
+  {% block auth_content %}{% endblock %}
+
+{% else %}
+  <!-- Layout ứng dụng chính: Sidebar + Header + Content -->
+  <div class="app-layout">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside class="sidebar" id="appSidebar">
+
+      <!-- Brand Logo -->
+      <div class="brand">
+        <div class="brand-logo-icon" aria-hidden="true">
+          <svg class="time-logo-svg" viewBox="0 0 40 40" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle class="time-logo-orbit" cx="20" cy="20" r="16" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-dasharray="14 8" stroke-linecap="round"/>
+            <circle cx="20" cy="20" r="11" stroke="#ffffff" stroke-width="2.2"/>
+            <path d="M20 13.5V20L24.5 22.8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="20" cy="20" r="1.6" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h2>TIME</h2>
+          <p>Smart Student Time Management</p>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav-menu">
+        <div class="nav-section-title">CHỨC NĂNG CHÍNH</div>
+
+        <a href="/dashboard" class="nav-item {% if request.endpoint == 'dashboard_page' %}active{% endif %}">
+          <i class="fa-solid fa-chart-pie"></i>
+          <span>Tổng quan</span>
+        </a>
+
+        <a href="/schedules" class="nav-item {% if request.endpoint == 'schedules_page' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>Quản lý lịch trình</span>
+        </a>
+
+        <a href="/timetable" class="nav-item {% if request.endpoint == 'timetable_page' %}active{% endif %}">
+          <i class="fa-solid fa-calendar-check"></i>
+          <span>Thời khóa biểu</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top: 10px;">CÔNG VIỆC</div>
+
+        <a href="/part-time" class="nav-item {% if request.endpoint in ['part_time_page', 'job_requirements_page', 'suggestions_page'] %}active{% endif %}">
+          <i class="fa-solid fa-briefcase"></i>
+          <span>Làm thêm</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top: 10px;">TÀI KHOẢN</div>
+
+        <a href="/profile" class="nav-item {% if request.endpoint == 'profile_page' %}active{% endif %}">
+          <i class="fa-solid fa-circle-user"></i>
+          <span>Hồ sơ cá nhân</span>
+        </a>
+      </nav>
+
+      <!-- Sidebar footer: avatar + logout -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user-card">
+          <div class="sidebar-avatar js-user-avatar">SV</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name js-user-name">{{ session.get("full_name", "Sinh viên") }}</div>
+            <div class="sidebar-user-role">Tài khoản sinh viên</div>
+          </div>
+        </div>
+        <button type="button" class="btn-sidebar-logout" id="logoutBtn">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Đăng xuất</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile sidebar backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ===================== MAIN WRAPPER ===================== -->
+    <div class="main-wrapper">
+
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button type="button" class="btn-toggle-menu" id="sidebarToggle" title="Thu gọn / Mở sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-title-box">
+            <h1>{% block page_title %}Tổng quan{% endblock %}</h1>
+            <div class="header-date" id="headerDateDisplay">
+              <i class="fa-regular fa-calendar"></i> Đang tải ngày...
+            </div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <span class="user-badge-role">
+            <i class="fa-solid fa-circle-check" style="font-size:10px;color:#10b981;"></i> Sinh viên
+          </span>
+          <a href="/profile" class="header-profile-link" title="Xem hồ sơ">
+            <div class="header-user-info">
+              <span class="header-user-name js-user-name">{{ session.get("full_name", "Sinh viên") }}</span>
+            </div>
+            <div class="header-avatar js-user-avatar">SV</div>
+          </a>
+          <button class="btn-header-logout" id="headerLogoutBtn" title="Đăng xuất">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Đăng xuất</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page content -->
+      <main class="content-area">
+        {% block content %}{% endblock %}
+      </main>
+
+    </div><!-- /main-wrapper -->
+  </div><!-- /app-layout -->
+{% endif %}
+
+<!-- Toast notification -->
+<div id="toast" class="toast"></div>
+
+<!-- Scripts -->
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block extra_js %}{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

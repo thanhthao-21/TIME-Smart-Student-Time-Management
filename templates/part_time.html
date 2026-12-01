@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Làm thêm - TIME{% endblock %}
+{% block page_title %}Làm thêm{% endblock %}
+
+{% block content %}
+<!-- Header + Tab Switcher (Gộp Yêu cầu làm thêm & Gợi ý ca làm) -->
+<div class="card" style="padding: 16px 22px; margin-bottom: 18px;">
+  <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+    <div>
+      <h2 style="font-size: 18px; font-weight: 700; color: var(--text-main); margin-bottom: 2px;">
+        Quản lý &amp; Gợi ý Làm thêm
+      </h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin: 0;">
+        Thiết lập nhu cầu làm thêm và chọn các khoảng thời gian rảnh phù hợp để thêm vào lịch trình.
+      </p>
+    </div>
+
+    <div class="view-pill-toggle" role="tablist" aria-label="Chức năng làm thêm">
+      <button type="button" class="view-pill-btn {% if initial_tab != 'suggestions' %}active{% endif %}" id="tabBtnReq" data-pt-tab="requirements">
+        <i class="fa-solid fa-sliders"></i> Yêu cầu làm thêm
+      </button>
+      <button type="button" class="view-pill-btn {% if initial_tab == 'suggestions' %}active{% endif %}" id="tabBtnSug" data-pt-tab="suggestions">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Gợi ý ca làm
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 1: YÊU CẦU LÀM THÊM -->
+<section id="panelReq" style="display: {% if initial_tab != 'suggestions' %}block{% else %}none{% endif %};">
+  <div class="card">
+    <form id="reqForm" novalidate>
+      <!-- Phần 1: Các chỉ số giờ & ca làm -->
+      <div style="margin-bottom: 22px;">
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-sliders" style="color: var(--primary);"></i>
+          1. Thông số thời lượng làm việc
+        </h3>
+
+        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+          <div class="field">
+            <label for="q_hours">Số giờ muốn làm mỗi tuần (giờ) <span style="color:var(--danger)">*</span></label>
+            <input id="q_hours" name="weekly_hours" type="number" min="1" max="80" step="1" placeholder="VD: 20" required>
+            <span style="font-size: 11px; color: var(--text-muted);">Tổng thời lượng tối đa bạn muốn làm trong tuần</span>
+          </div>
+
+          <div class="field">
+            <label for="q_shifts">Số ca mong muốn mỗi tuần (ca) <span style="color:var(--danger)">*</span></label>
+            <input id="q_shifts" name="shifts_per_week" type="number" min="1" max="14" step="1" placeholder="VD: 5" required>
+            <span style="font-size: 11px; color: var(--text-muted);">Số buổi làm bạn dự định nhận</span>
+          </div>
+
+          <div class="field">
+            <label for="q_dur">Thời lượng mỗi ca (giờ/ca) <span style="color:var(--danger)">*</span></label>
+            <input id="q_dur" name="hours_per_shift" type="number" min="0.5" max="12" step="0.5" placeholder="VD: 4" required>
+            <span style="font-size: 11px; color: var(--text-muted);">Thời gian tiêu chuẩn của một ca làm (ví dụ 4 giờ)</span>
+          </div>
+        </div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin: 22px 0;">
+
+      <!-- Phần 2: Chọn các ngày có thể làm trong tuần -->
+      <div style="margin-bottom: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <h3 style="font-size: 15px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
+            <i class="fa-regular fa-calendar-days" style="color: var(--primary);"></i>
+            2. Các ngày trong tuần có thể làm việc
+          </h3>
+
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSelectAllDays">Chọn tất cả</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSelectWeekdays">Thứ 2 - Thứ 6</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnSelectWeekend">Cuối tuần</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnClearDays">Bỏ chọn</button>
+          </div>
+        </div>
+
+        <div class="checks" id="dayChecksContainer"></div>
+      </div>
+
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin: 22px 0;">
+
+      <!-- Phần 3: Chọn khung giờ ưu tiên (Sáng, Chiều, Tối) -->
+      <div style="margin-bottom: 24px;">
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--text-main); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+          3. Buổi ưu tiên trong ngày
+        </h3>
+
+        <div class="time-preference-grid">
+          <label class="time-pref-card" id="cardMorning">
+            <input type="checkbox" name="preferred_time" value="Sáng" style="display: none;">
+            <div class="time-pref-icon"><i class="fa-solid fa-sun"></i></div>
+            <div>
+              <div class="time-pref-title">Buổi Sáng</div>
+              <div class="time-pref-desc">06:00 – 12:00 (Phù hợp làm sáng sớm)</div>
+            </div>
+          </label>
+
+          <label class="time-pref-card" id="cardAfternoon">
+            <input type="checkbox" name="preferred_time" value="Chiều" style="display: none;">
+            <div class="time-pref-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+            <div>
+              <div class="time-pref-title">Buổi Chiều</div>
+              <div class="time-pref-desc">12:00 – 18:00 (Sau giờ học sáng)</div>
+            </div>
+          </label>
+
+          <label class="time-pref-card" id="cardEvening">
+            <input type="checkbox" name="preferred_time" value="Tối" style="display: none;">
+            <div class="time-pref-icon"><i class="fa-solid fa-moon"></i></div>
+            <div>
+              <div class="time-pref-title">Buổi Tối</div>
+              <div class="time-pref-desc">18:00 – 22:00 (Làm thêm sau giờ tan trường)</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div id="reqMsg" class="alert" style="display: none; margin-bottom: 18px;"></div>
+
+      <div class="actions" style="margin-top: 0; padding-top: 6px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" type="submit" id="btnSaveReq">
+          <i class="fa-solid fa-floppy-disk"></i> Lưu yêu cầu làm thêm
+        </button>
+        <button class="btn btn-outline" type="button" id="btnGoToSuggestionsTab">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Xem gợi ý ca làm ngay
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- TAB 2: GỢI Ý CA LÀM -->
+<section id="panelSug" style="display: {% if initial_tab == 'suggestions' %}block{% else %}none{% endif %};">
+  <div class="card" style="padding: 16px 22px; margin-bottom: 18px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+      <form id="filterForm" style="display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap;">
+        <div class="field" style="min-width: 210px;">
+          <label for="g_date"><i class="fa-regular fa-calendar"></i> Lọc theo ngày cụ thể</label>
+          <input id="g_date" name="date" type="date">
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">
+          <i class="fa-solid fa-filter"></i> Lọc
+        </button>
+        <button class="btn btn-outline btn-sm" type="button" id="btnResetFilter" title="Xem tất cả ngày">
+          <i class="fa-solid fa-rotate-left"></i> Tất cả ngày
+        </button>
+      </form>
+
+      <button class="btn btn-primary btn-sm" id="btnGenerateSuggestions">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Tìm thời gian rảnh mới
+      </button>
+    </div>
+    <div id="sugMsg" class="alert" style="display: none; margin-top: 12px;"></div>
+    <div id="sugAlert" class="alert" style="display: none; margin-top: 12px;"></div>
+  </div>
+
+  <!-- Lưới hiển thị các thẻ gợi ý ca làm -->
+  <div style="margin-bottom: 22px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+      <h3 style="font-size: 16px; font-weight: 700; color: var(--text-main);" id="sugCountTitle">
+        Danh sách các ca rảnh được đề xuất
+      </h3>
+      <span style="font-size: 12px; color: var(--text-muted);">Nhấn vào thẻ để xem chi tiết hoặc thêm vào lịch trình</span>
+    </div>
+
+    <div class="suggestion-card-grid" id="suggestionsGrid">
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+        <div class="empty-state-title">Đang tải danh sách gợi ý...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chi tiết ca chọn & Lịch trình đối chiếu -->
+  <div class="grid g-2" id="detailSection">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i> Chi tiết ca được chọn
+        </h3>
+      </div>
+      <div id="detailCardContent" style="color: var(--text-secondary); font-size: 14px;">
+        <p style="color: var(--text-muted); text-align: center; padding: 20px 0;">
+          <i class="fa-regular fa-hand-pointer" style="font-size: 24px; display: block; margin-bottom: 8px;"></i>
+          Chọn một thẻ ca làm ở danh sách phía trên để xem chi tiết khoảng trống.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fa-solid fa-calendar-day" style="color: var(--primary);"></i> Lịch trình cùng ngày để đối chiếu
+        </h3>
+      </div>
+      <div id="referenceScheduleList">
+        <p style="color: var(--text-muted); text-align: center; padding: 20px 0;">
+          Chọn một ca làm để xem các môn học và hoạt động khác diễn ra trong cùng ngày.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/job_requirements.js') }}"></script>
+<script src="{{ url_for('static', filename='js/suggestions.js') }}"></script>
+<script>
+  function switchPartTimeTab(tabName) {
+    const isSug = tabName === "suggestions";
+    const btnReq = document.getElementById("tabBtnReq");
+    const btnSug = document.getElementById("tabBtnSug");
+    const panelReq = document.getElementById("panelReq");
+    const panelSug = document.getElementById("panelSug");
+    if (!btnReq || !btnSug || !panelReq || !panelSug) return;
+    btnReq.classList.toggle("active", !isSug);
+    btnSug.classList.toggle("active", isSug);
+    panelReq.style.display = isSug ? "none" : "block";
+    panelSug.style.display = isSug ? "block" : "none";
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-pt-tab]").forEach(btn => {
+      btn.addEventListener("click", () => switchPartTimeTab(btn.dataset.ptTab));
+    });
+    const goSugBtn = document.getElementById("btnGoToSuggestionsTab");
+    if (goSugBtn) {
+      goSugBtn.addEventListener("click", () => {
+        switchPartTimeTab("suggestions");
+        if (typeof loadSuggestions === "function") loadSuggestions();
+      });
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Hồ Sơ Cá Nhân - TIME{% endblock %}
+{% block page_title %}Hồ sơ cá nhân sinh viên{% endblock %}
+
+{% block content %}
+<!-- Banner Hồ Sơ Sinh Viên -->
+<div class="card" style="margin-bottom: 24px; padding: 24px;">
+    <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+        <div class="sidebar-avatar js-user-avatar" style="width: 72px; height: 72px; font-size: 26px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+            SV
+        </div>
+        <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                <h2 style="font-size: 22px; font-weight: 800; color: var(--text-primary);" class="js-user-name">
+                    {{ session.get("full_name", "Sinh viên") }}
+                </h2>
+                <span class="user-badge-role">
+                    <i class="fa-solid fa-graduation-cap"></i> Sinh viên
+                </span>
+            </div>
+            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;">
+                <i class="fa-regular fa-envelope" style="margin-right: 4px;"></i>
+                <span class="js-user-email">Đang tải email...</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2 Cột: Cập Nhật Thông Tin & Đổi Mật Khẩu -->
+<div class="grid g-2">
+    <!-- Cột 1: Thông tin tài khoản -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fa-regular fa-user" style="color: var(--primary);"></i> Thông tin tài khoản
+            </h3>
+        </div>
+
+        <form id="profileForm" novalidate>
+            <div class="field">
+                <label for="p_name">Họ và tên sinh viên <span style="color:var(--danger)">*</span></label>
+                <input id="p_name" name="full_name" type="text" maxlength="100" placeholder="Nhập họ và tên đầy đủ" required>
+            </div>
+
+            <div class="field" style="margin-top: 16px;">
+                <label for="p_email">Địa chỉ Email <span style="color:var(--danger)">*</span></label>
+                <input id="p_email" name="email" type="email" placeholder="student@example.com" required>
+            </div>
+
+            <div id="profileMsg" class="alert" style="display: none; margin-top: 16px;"></div>
+
+            <div class="actions" style="margin-top: 24px;">
+                <button class="btn btn-primary" type="submit" id="btnSaveProfile">
+                    <i class="fa-solid fa-floppy-disk"></i> Cập nhật thông tin
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Cột 2: Đổi mật khẩu -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fa-solid fa-lock" style="color: var(--primary);"></i> Đổi mật khẩu
+            </h3>
+        </div>
+
+        <form id="passwordForm" novalidate>
+            <div class="field">
+                <label for="w_cur">Mật khẩu hiện tại <span style="color:var(--danger)">*</span></label>
+                <input id="w_cur" name="current_password" type="password" placeholder="Nhập mật khẩu đang dùng" required>
+            </div>
+
+            <div class="field" style="margin-top: 16px;">
+                <label for="w_new">Mật khẩu mới <span style="color:var(--danger)">*</span></label>
+                <input id="w_new" name="new_password" type="password" placeholder="Tối thiểu 6 ký tự" required>
+            </div>
+
+            <div class="field" style="margin-top: 16px;">
+                <label for="w_conf">Xác nhận mật khẩu mới <span style="color:var(--danger)">*</span></label>
+                <input id="w_conf" name="confirm_password" type="password" placeholder="Nhập lại mật khẩu mới" required>
+            </div>
+
+            <div id="passwordMsg" class="alert" style="display: none; margin-top: 16px;"></div>
+
+            <div class="actions" style="margin-top: 24px;">
+                <button class="btn btn-primary" type="submit" id="btnSavePassword">
+                    <i class="fa-solid fa-key"></i> Đổi mật khẩu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

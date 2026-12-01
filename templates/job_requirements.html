@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Yêu Cầu Làm Thêm - time{% endblock %}
+{% block page_title %}Yêu cầu làm thêm{% endblock %}
+
+{% block content %}
+<div class="card" style="padding: 20px 24px; margin-bottom: 20px;">
+    <h2 style="font-size: 19px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">
+        Thiết lập mong muốn làm thêm
+    </h2>
+    <p style="font-size: 13px; color: var(--text-secondary);">
+        Hệ thống sẽ tự động đối chiếu lịch học và lịch cá nhân để tìm các khoảng thời gian trống phù hợp nhất cho bạn.
+    </p>
+</div>
+
+<div class="card">
+    <form id="reqForm" novalidate>
+        <!-- Phần 1: Các chỉ số giờ & ca làm -->
+        <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-sliders" style="color: var(--primary);"></i>
+                1. Thông số thời lượng làm việc
+            </h3>
+
+            <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+                <div class="field">
+                    <label for="q_hours">Số giờ muốn làm mỗi tuần (giờ) <span style="color:var(--danger)">*</span></label>
+                    <input id="q_hours" name="weekly_hours" type="number" min="1" max="80" step="1" placeholder="VD: 20" required>
+                    <span style="font-size: 11px; color: var(--text-muted);">Tổng thời lượng tối đa bạn muốn làm trong tuần</span>
+                </div>
+
+                <div class="field">
+                    <label for="q_shifts">Số ca mong muốn mỗi tuần (ca) <span style="color:var(--danger)">*</span></label>
+                    <input id="q_shifts" name="shifts_per_week" type="number" min="1" max="14" step="1" placeholder="VD: 5" required>
+                    <span style="font-size: 11px; color: var(--text-muted);">Số buổi làm bạn dự định nhận</span>
+                </div>
+
+                <div class="field">
+                    <label for="q_dur">Thời lượng mỗi ca (giờ/ca) <span style="color:var(--danger)">*</span></label>
+                    <input id="q_dur" name="hours_per_shift" type="number" min="0.5" max="12" step="0.5" placeholder="VD: 4" required>
+                    <span style="font-size: 11px; color: var(--text-muted);">Thời gian tiêu chuẩn của một ca làm (ví dụ 4 giờ)</span>
+                </div>
+            </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 24px 0;">
+
+        <!-- Phần 2: Chọn các ngày có thể làm trong tuần -->
+        <div style="margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-regular fa-calendar-days" style="color: var(--primary);"></i>
+                    2. Các ngày trong tuần có thể làm việc
+                </h3>
+
+                <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnSelectAllDays">Chọn tất cả</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnSelectWeekdays">Thứ 2 - Thứ 6</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnSelectWeekend">Cuối tuần</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btnClearDays">Bỏ chọn</button>
+                </div>
+            </div>
+
+            <div class="checks" id="dayChecksContainer">
+                <!-- Checkboxes pills sinh động bằng JS -->
+            </div>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border-color); margin: 24px 0;">
+
+        <!-- Phần 3: Chọn khung giờ ưu tiên (Sáng, Chiều, Tối) -->
+        <div style="margin-bottom: 28px;">
+            <h3 style="font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+                3. Buổi ưu tiên trong ngày
+            </h3>
+
+            <div class="time-preference-grid">
+                <label class="time-pref-card" id="cardMorning">
+                    <input type="checkbox" name="preferred_time" value="Sáng" style="display: none;">
+                    <div class="time-pref-icon">
+                        <i class="fa-solid fa-sun"></i>
+                    </div>
+                    <div>
+                        <div class="time-pref-title">Buổi Sáng</div>
+                        <div class="time-pref-desc">06:00 – 12:00 (Phù hợp làm sáng sớm)</div>
+                    </div>
+                </label>
+
+                <label class="time-pref-card" id="cardAfternoon">
+                    <input type="checkbox" name="preferred_time" value="Chiều" style="display: none;">
+                    <div class="time-pref-icon">
+                        <i class="fa-solid fa-cloud-sun"></i>
+                    </div>
+                    <div>
+                        <div class="time-pref-title">Buổi Chiều</div>
+                        <div class="time-pref-desc">12:00 – 18:00 (Sau giờ học sáng)</div>
+                    </div>
+                </label>
+
+                <label class="time-pref-card" id="cardEvening">
+                    <input type="checkbox" name="preferred_time" value="Tối" style="display: none;">
+                    <div class="time-pref-icon">
+                        <i class="fa-solid fa-moon"></i>
+                    </div>
+                    <div>
+                        <div class="time-pref-title">Buổi Tối</div>
+                        <div class="time-pref-desc">18:00 – 22:00 (Làm thêm sau giờ tan trường)</div>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Thông báo kết quả lưu -->
+        <div id="reqMsg" class="alert" style="display: none; margin-bottom: 20px;"></div>
+
+        <!-- Các nút hành động -->
+        <div class="actions" style="margin-top: 0; padding-top: 10px;">
+            <button class="btn btn-primary btn-lg" type="submit" id="btnSaveReq">
+                <i class="fa-solid fa-floppy-disk"></i> Lưu yêu cầu làm thêm
+            </button>
+            <a class="btn btn-outline btn-lg" href="{{ url_for('suggestions_page') }}">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Xem gợi ý ca làm ngay
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/job_requirements.js') }}"></script>
+{% endblock %}

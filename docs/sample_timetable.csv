@@ -1,0 +1,6 @@
+title,schedule_type,start_time,end_time,location,note
+Toán rời rạc,class,2026-12-01 07:30,2026-12-01 11:30,Phòng A101,Lý thuyết đại số Bool
+Cơ sở dữ liệu,class,2026-12-02 13:00,2026-12-02 16:30,Phòng B204,Thực hành SQL & Index
+Lập trình Web,class,2026-12-03 08:00,2026-12-03 11:30,Phòng C302,Bài tập lớn Flask
+Mạng máy tính,class,2026-12-04 13:30,2026-12-04 17:00,Phòng A205,Thực hành Lab mạng LAN
+Kiến trúc máy tính,class,2026-12-05 08:00,2026-12-05 10:30,Phòng B102,Kiến trúc vi xử lý

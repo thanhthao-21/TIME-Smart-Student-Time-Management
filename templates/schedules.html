@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Quản lý lịch trình - TIME{% endblock %}
+{% block header_title %}Quản lý lịch trình{% endblock %}
+
+{% block content %}
+<div class="content-viewport">
+  <!-- Top Banner & Action -->
+  <div class="card" style="padding: 18px 22px; margin-bottom: 20px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <h3 style="font-size: 18px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px;">
+          Danh sách hoạt động & lịch trình
+        </h3>
+        <p style="font-size: 13px; color: var(--text-secondary);">
+          Theo dõi tất cả lịch học, ca làm thêm và việc cá nhân theo từng ngày cụ thể.
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary" id="btnOpenAddModal">
+        <i class="fa-solid fa-plus"></i> Thêm lịch trình mới
+      </button>
+    </div>
+  </div>
+
+  <!-- Bộ lọc tìm kiếm -->
+  <div class="card" style="padding: 18px 22px; margin-bottom: 20px;">
+    <form id="searchForm" class="form-grid" style="align-items: flex-end;">
+      <div class="field">
+        <label for="f_q"><i class="fa-solid fa-magnifying-glass"></i> Tìm theo tên</label>
+        <input id="f_q" name="q" type="text" placeholder="Nhập tên môn học, sự kiện...">
+      </div>
+
+      <div class="field">
+        <label for="f_cat"><i class="fa-solid fa-layer-group"></i> Phân loại lịch</label>
+        <select id="f_cat" name="category">
+          <option value="">Tất cả phân loại</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="f_date"><i class="fa-regular fa-calendar"></i> Lọc theo ngày</label>
+        <input id="f_date" name="date" type="date">
+      </div>
+
+      <div class="actions" style="margin: 0; display: flex; gap: 8px;">
+        <button class="btn btn-primary" type="submit" style="flex: 1;">
+          <i class="fa-solid fa-filter"></i> Lọc
+        </button>
+        <button class="btn btn-outline" type="button" id="btnResetSearch" title="Đặt lại bộ lọc">
+          <i class="fa-solid fa-rotate-left"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Thống kê số lượng kết quả -->
+  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px;">
+    <span style="font-size: 13.5px; font-weight: 600; color: var(--text-secondary);" id="scheduleCountText">
+      Đang tải danh sách lịch trình...
+    </span>
+  </div>
+
+  <!-- Danh sách hiển thị lịch trình theo nhóm ngày -->
+  <div id="schedulesContainer">
+    <div class="empty-state">
+      <div class="empty-state-icon"><i class="fa-solid fa-spinner fa-spin"></i></div>
+      <div class="empty-state-title">Đang tải lịch trình...</div>
+    </div>
+  </div>
+
+  <!-- Modal Thêm / Sửa Lịch Trình (Popup SaaS) -->
+  <div class="modal-backdrop" id="scheduleModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalScheduleTitle">
+          <i class="fa-solid fa-calendar-plus" style="color: var(--primary);"></i> Thêm lịch trình mới
+        </h3>
+        <button type="button" class="btn-close-modal" id="btnModalClose">&times;</button>
+      </div>
+
+      <form id="scheduleModalForm" novalidate>
+        <input type="hidden" name="id" id="m_id">
+
+        <div class="modal-body">
+          <div class="field">
+            <label for="m_title">Tên hoạt động <span style="color:var(--danger)">*</span></label>
+            <input id="m_title" name="title" type="text" placeholder="VD: Học Toán giải tích, Ca làm Circle K..." maxlength="150" required>
+          </div>
+
+          <div class="form-grid" style="margin-top: 14px;">
+            <div class="field">
+              <label for="m_category">Phân loại <span style="color:var(--danger)">*</span></label>
+              <select id="m_category" name="category" required></select>
+            </div>
+
+            <div class="field">
+              <label for="m_date">Ngày diễn ra <span style="color:var(--danger)">*</span></label>
+              <input id="m_date" name="date" type="date" required>
+            </div>
+          </div>
+
+          <div class="form-grid" style="margin-top: 14px;">
+            <div class="field">
+              <label for="m_start">Giờ bắt đầu <span style="color:var(--danger)">*</span></label>
+              <input id="m_start" name="start_time" type="time" required>
+            </div>
+
+            <div class="field">
+              <label for="m_end">Giờ kết thúc <span style="color:var(--danger)">*</span></label>
+              <input id="m_end" name="end_time" type="time" required>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label for="m_location"><i class="fa-solid fa-location-dot"></i> Địa điểm</label>
+            <input id="m_location" name="location" type="text" placeholder="VD: Phòng B102, Giảng đường H2, Quán Coffee...">
+          </div>
+
+          <div class="field" style="margin-top: 14px;">
+            <label for="m_note"><i class="fa-regular fa-note-sticky"></i> Ghi chú</label>
+            <input id="m_note" name="note" type="text" placeholder="Ghi chú thêm về buổi học hoặc công việc...">
+          </div>
+
+          <div id="modalFormMsg" class="alert" style="display: none; margin-top: 16px;"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="btnModalCancel">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="btnModalSave">
+            <i class="fa-solid fa-floppy-disk"></i> Lưu lịch trình
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/schedules.js') }}"></script>
+{% endblock %}

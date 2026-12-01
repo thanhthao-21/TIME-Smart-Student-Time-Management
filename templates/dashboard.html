@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan - TIME{% endblock %}
+{% block header_title %}Tổng quan hệ thống{% endblock %}
+
+{% block content %}
+<div class="content-viewport">
+  <!-- Banner chào sinh viên -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2>Xin chào, <span class="js-user-name">{{ session.get("full_name", "Sinh viên") }}</span>! 👋</h2>
+      <p>Chúc bạn một ngày học tập và làm việc hiệu quả. Dưới đây là thời khóa biểu và các khung giờ được tối ưu cho bạn.</p>
+    </div>
+    <div class="welcome-actions">
+      <a href="/schedules" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-plus"></i> Thêm lịch mới
+      </a>
+      <a href="/timetable" class="btn btn-outline btn-sm">
+        <i class="fa-solid fa-file-import"></i> Nhập TKB (CSV)
+      </a>
+    </div>
+  </div>
+
+  <!-- 4 Thẻ thống kê (Stat Cards) -->
+  <div class="stat-cards-grid">
+    <div class="stat-card">
+      <div class="stat-icon-box stat-icon-blue">
+        <i class="fa-solid fa-calendar-days"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Tổng lịch trình</span>
+        <span class="stat-value" id="statTotal"><i class="fa-solid fa-spinner fa-spin" style="font-size: 18px;"></i></span>
+        <span class="stat-help">Tất cả hoạt động đã lên lịch</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-box stat-icon-indigo">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Lịch học tập</span>
+        <span class="stat-value" id="statClass"><i class="fa-solid fa-spinner fa-spin" style="font-size: 18px;"></i></span>
+        <span class="stat-help">Môn học trên giảng đường & học thêm</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-box stat-icon-green">
+        <i class="fa-solid fa-user-clock"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Lịch cá nhân & làm việc</span>
+        <span class="stat-value" id="statPersonal"><i class="fa-solid fa-spinner fa-spin" style="font-size: 18px;"></i></span>
+        <span class="stat-help">Hoạt động riêng & ca làm</span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon-box stat-icon-amber">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+      </div>
+      <div class="stat-content">
+        <span class="stat-label">Gợi ý ca làm việc</span>
+        <span class="stat-value" id="statSuggestions"><i class="fa-solid fa-spinner fa-spin" style="font-size: 18px;"></i></span>
+        <span class="stat-help">Khoảng thời gian trống phù hợp</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bố cục chuẩn Class Optima: Lưới thời khóa biểu tuần + Bảng điều khiển phụ bên phải -->
+  <div class="class-optima-layout">
+    <!-- Cột trái / Trung tâm: Bảng Thời khóa biểu tuần -->
+    <div class="calendar-main-pane">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h3>Thời khóa biểu tuần</h3>
+          <span class="panel-subtitle" id="weekRangeDisplay">Đang tải tuần...</span>
+        </div>
+
+        <div class="week-navigation-group">
+          <button type="button" class="btn btn-outline btn-sm" id="btnPrevWeek" title="Tuần trước">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnTodayWeek">Tuần này</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnViewToday">Hôm nay</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnNextWeek" title="Tuần sau">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thanh chú thích màu & Nút Gợi ý thời gian rảnh ngay phía trên lịch tuần -->
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+        <div class="calendar-legend" style="margin-bottom: 0;">
+          <span class="legend-item"><span class="legend-dot class"></span> Lịch học</span>
+          <span class="legend-item"><span class="legend-dot extra"></span> Học thêm</span>
+          <span class="legend-item"><span class="legend-dot work"></span> Làm thêm</span>
+          <span class="legend-item"><span class="legend-dot personal"></span> Cá nhân</span>
+          <span class="legend-item"><span class="legend-dot free"></span> Thời gian rảnh</span>
+        </div>
+
+        <button type="button" class="btn btn-outline btn-sm" id="btnToggleFreeSlots" style="border-color: #16a34a; color: #15803d;">
+          <i class="fa-solid fa-leaf"></i> Gợi ý thời gian rảnh
+        </button>
+      </div>
+
+      <!-- Chế độ xem: Bảng lưới tuần -->
+      <div id="weeklyGridContainer" class="weekly-grid-wrapper">
+        <div class="weekly-timeline-inner" id="weeklyGrid">
+          <!-- Tạo tự động bằng JS -->
+        </div>
+      </div>
+
+      <!-- Chế độ xem: Trục thời gian Hôm nay (Mặc định ẩn) -->
+      <div id="todayListContainer" style="display: none;">
+        <div id="todayFullList">
+          <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa-solid fa-calendar-day"></i></div>
+            <div class="empty-state-title">Đang tải trục thời gian hôm nay...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột phải: Mini Calendar, Lịch hôm nay & Gợi ý thời gian rảnh -->
+    <aside class="sidebar-widget-pane">
+      <!-- Mini Calendar Widget -->
+      <div class="mini-calendar-widget">
+        <div class="mini-cal-header">
+          <span class="mini-cal-month-title" id="miniCalTitle">Tháng 12, 2026</span>
+          <div class="mini-cal-nav-buttons">
+            <button type="button" class="mini-cal-arrow-btn" id="calPrevMonth" title="Tháng trước">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button type="button" class="mini-cal-arrow-btn" id="calNextMonth" title="Tháng sau">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="mini-cal-weekdays-row">
+          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+        </div>
+        <div class="mini-cal-days-grid" id="miniCalDays"></div>
+      </div>
+
+      <!-- Widget: Lịch trình hôm nay -->
+      <div class="widget-card" id="todaySummaryCard" style="cursor: pointer;" title="Nhấn để xem trục thời gian chi tiết hôm nay">
+        <div class="widget-header">
+          <span class="widget-title">
+            <i class="fa-solid fa-clock" style="color: var(--primary);"></i> Lịch trình hôm nay
+          </span>
+          <span class="badge badge-class" id="todayCountBadge">0 mục</span>
+        </div>
+        <div class="widget-body" id="todaySummaryList">
+          <p style="font-size: 13px; color: var(--text-light); text-align: center; padding: 16px 0;">
+            Đang tải lịch trình hôm nay...
+          </p>
+        </div>
+      </div>
+
+      <!-- Widget: Thời gian rảnh hôm nay -->
+      <div class="widget-card" style="border-top: 3px solid #16a34a;">
+        <div class="widget-header">
+          <span class="widget-title">
+            <i class="fa-solid fa-hourglass-half" style="color: #16a34a;"></i> Thời gian rảnh
+          </span>
+          <span class="badge badge-free" id="freeTotalBadge">0h rảnh</span>
+        </div>
+        <div class="widget-body" id="todayFreeSlotsList">
+          <p style="font-size: 13px; color: var(--text-light); text-align: center; padding: 12px 0;">
+            Đang tải...
+          </p>
+        </div>
+        <div style="margin-top: 14px;">
+          <a href="/suggestions" class="btn btn-outline btn-sm" style="width: 100%;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Khám phá ca làm phù hợp
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Modal Chi tiết Thời gian rảnh (chỉ xem gợi ý, không tự tạo lịch) -->
+<div class="modal-backdrop" id="freeSlotModal">
+  <div class="modal-card" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        <i class="fa-solid fa-leaf" style="color: #16a34a;"></i> Chi tiết thời gian rảnh
+      </h3>
+      <button type="button" class="btn-close-modal" id="btnCloseFreeModal">&times;</button>
+    </div>
+    <div class="modal-body" id="freeSlotModalBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary btn-sm" id="btnOkFreeModal">Đóng</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
